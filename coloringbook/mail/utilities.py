@@ -27,7 +27,7 @@ def create_survey_results_csv(survey_results):
     ...     {
     ...         "survey_name": "Test Survey 1",
     ...         "subject_name": "Bob",
-    ...         "subject_dob": "2000-01-01",
+    ...         "subject_age": "10y 0m",
     ...         "evaluations": [
     ...             {"page": "Test page 1", "target": "Car", "color": "black", "correct": 0},
     ...             {"page": "Test page 2", "target": "Boat", "color": "white", "correct": 1}
@@ -39,7 +39,7 @@ def create_survey_results_csv(survey_results):
     ...     {
     ...         "survey_name": "Test Survey 1",
     ...         "subject_name": "Alice",
-    ...         "subject_dob": "2000-01-01",
+    ...         "subject_age": "10y 0m",
     ...         "evaluations": [
     ...             {"page": "Test page 1", "target": "Car", "color": "green", "correct": 1},
     ...             {"page": "Test page 2", "target": "Boat", "color": "white", "correct": 1}
@@ -58,27 +58,27 @@ def create_survey_results_csv(survey_results):
     >>> csv_reader = csv.reader(StringIO.StringIO(csv_file_1), delimiter=";")
     >>> headers = next(csv_reader)
     >>> headers
-    ['Survey', 'Subject', 'Birthdate', 'Page', 'Target', 'Color', 'Correct']
+    ['Survey', 'Subject', 'Age', 'Page', 'Target', 'Color', 'Correct']
     >>> rows = [row for row in csv_reader]
     >>> rows[0]
-    ['Test Survey 1', 'Bob', '2000-01-01', 'Test page 1', 'Car', 'black', '0']
+    ['Test Survey 1', 'Bob', '10y 0m', 'Test page 1', 'Car', 'black', '0']
     >>> rows[1]
-    ['Test Survey 1', 'Bob', '2000-01-01', 'Test page 2', 'Boat', 'white', '1']
+    ['Test Survey 1', 'Bob', '10y 0m', 'Test page 2', 'Boat', 'white', '1']
     >>> rows[2]
-    ['Test Survey 1', 'Bob', '2000-01-01', '2', 'Total', '', '1 (50%)']
+    ['Test Survey 1', 'Bob', '10y 0m', '2', 'Total', '', '1 (50%)']
 
     >>> csv_reader = csv.reader(StringIO.StringIO(csv_file_2), delimiter=";")
     >>> headers = next(csv_reader)
     >>> rows = [row for row in csv_reader]
     >>> rows[0]
-    ['Test Survey 1', 'Alice', '2000-01-01', 'Test page 1', 'Car', 'green', '1']
+    ['Test Survey 1', 'Alice', '10y 0m', 'Test page 1', 'Car', 'green', '1']
     >>> rows[1]
-    ['Test Survey 1', 'Alice', '2000-01-01', 'Test page 2', 'Boat', 'white', '1']
+    ['Test Survey 1', 'Alice', '10y 0m', 'Test page 2', 'Boat', 'white', '1']
     >>> rows[2]
-    ['Test Survey 1', 'Alice', '2000-01-01', '2', 'Total', '', '2 (100%)']
+    ['Test Survey 1', 'Alice', '10y 0m', '2', 'Total', '', '2 (100%)']
 
     """
-    headers = ["Survey", "Subject", "Birthdate", "Page", "Target", "Color", "Correct"]
+    headers = ["Survey", "Subject", "Age", "Page", "Target", "Color", "Correct"]
     csv_files = []
 
     for survey_result in survey_results:
@@ -90,7 +90,7 @@ def create_survey_results_csv(survey_results):
                 [
                     survey_result["survey_name"],
                     survey_result["subject_name"],
-                    survey_result["subject_dob"],
+                    survey_result["subject_age"],
                     evaluation["page"],
                     evaluation["target"],
                     evaluation["color"],
@@ -100,7 +100,7 @@ def create_survey_results_csv(survey_results):
         writer.writerow([
             survey_result["survey_name"],
             survey_result["subject_name"],
-            survey_result["subject_dob"],
+            survey_result["subject_age"],
             survey_result["total_pages"],
             "Total",
             "",
@@ -127,7 +127,7 @@ def collect_csv_data(survey, survey_data):
     >>> testprivacy = m.PrivacyText(name='a', content='a')
     >>> testsuccess = m.SuccessText(name='a', content='a')
     >>> testinstruction = m.InstructionText(name='a', content='a')
-    >>> teststartform = m.StartingForm(name='a', name_label='a', birth_label='a', eyesight_label='a', language_label='a')
+    >>> teststartform = m.StartingForm(name='a', name_label='a', age_year_label='a', age_month_label='a', eyesight_label='a', language_label='a')
     >>> testendform = m.EndingForm(name='a', introduction='a', difficulty_label='a', topic_label='a', comments_label='a')
     >>> testbuttonset = m.ButtonSet(name='a', post_instruction_button='a', post_page_button='a', post_survey_button='a', page_back_button='a')
     >>> testsurvey = cb.models.Survey(name='test', simultaneous=False, welcome_text=testwelcome, privacy_text=testprivacy, success_text=testsuccess, instruction_text=testinstruction, starting_form=teststartform, ending_form=testendform, button_set=testbuttonset)
@@ -144,7 +144,8 @@ def collect_csv_data(survey, survey_data):
     ...     {
     ...         "subject": {
     ...             "name": "Bob",
-    ...             "birth": "2000-01-01",
+    ...             "age_year": "10",
+    ...             "age_month": "0",
     ...             "languages": [["German", 10], ["Swahili", 1]],
     ...             "numeral": "",
     ...             "eyesight": ""
@@ -210,7 +211,8 @@ def collect_csv_data(survey, survey_data):
             {
                 "survey_name": survey.name,
                 "subject_name": datum["subject"]["name"],
-                "subject_dob": datum["subject"]["birth"],
+                "subject_age": "{}y {}m".format(
+                    datum["subject"]["age_year"], datum["subject"]["age_month"]),
                 "evaluations": evaluations,
                 "total_pages": total_pages,
                 "total_correct": total_correct_evaluations,
@@ -250,7 +252,7 @@ def send_email(survey_data, survey, immediate=False):
     >>> testprivacy = m.PrivacyText(name='a', content='a')
     >>> testsuccess = m.SuccessText(name='a', content='a')
     >>> testinstruction = m.InstructionText(name='a', content='a')
-    >>> teststartform = m.StartingForm(name='a', name_label='a', birth_label='a', eyesight_label='a', language_label='a')
+    >>> teststartform = m.StartingForm(name='a', name_label='a', age_year_label='a', age_month_label='a', eyesight_label='a', language_label='a')
     >>> testendform = m.EndingForm(name='a', introduction='a', difficulty_label='a', topic_label='a', comments_label='a')
     >>> testbuttonset = m.ButtonSet(name='a', post_instruction_button='a', post_page_button='a', post_survey_button='a', page_back_button='a')
     >>> testsurvey = cb.models.Survey(name='test', simultaneous=False, welcome_text=testwelcome, privacy_text=testprivacy, success_text=testsuccess, instruction_text=testinstruction, starting_form=teststartform, ending_form=testendform, button_set=testbuttonset, email_address='test.recipient@colbook.com; test.recipient2@colbook.com')
@@ -267,7 +269,8 @@ def send_email(survey_data, survey, immediate=False):
     ...     {
     ...         "subject": {
     ...             "name": "Bob",
-    ...             "birth": "2000-01-01",
+    ...             "age_year": "10",
+    ...             "age_month": "0",
     ...             "languages": [["German", 10], ["Swahili", 1]],
     ...             "numeral": "",
     ...             "eyesight": ""
