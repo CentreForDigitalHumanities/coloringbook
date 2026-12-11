@@ -1,9 +1,8 @@
-from datetime import date
 from flask import current_app
 from .models import *
 
 
-MAX_AGE_TOLERANCE = 36524  # approx. number of days in 100 years
+MAX_AGE_TOLERANCE = 100  # maximum age in years
 
 
 def get_survey_pages(survey):
@@ -30,7 +29,8 @@ def subject_from_json(data):
     >>> app = t.get_fixture_app()
     >>> testdata = '''{
     ...     "name": "Bob",
-    ...     "birth": "2000-01-01",
+    ...     "age_year": "10",
+    ...     "age_month": "0",
     ...     "languages": [["German", 10], ["Swahili", 1]],
     ...     "numeral": "",
     ...     "eyesight": ""
@@ -40,8 +40,6 @@ def subject_from_json(data):
     >>> with app.app_context():
     ...     testoutput = subject_from_json(testinput)
     >>> # inspecting the result
-    >>> testoutput.birth
-    datetime.date(2000, 1, 1)
     >>> testoutput.name
     u'Bob'
     >>> len(testoutput.languages)
@@ -54,22 +52,12 @@ def subject_from_json(data):
 
     if not data["name"]:
         raise ValueError("Name must be non-empty")
-    if not data["birth"]:
-        raise ValueError("Birth date must be non-empty")
     if not data["languages"]:
         raise ValueError("Native language must be set")
-    birth_date = date(*map(int, data["birth"].split("-")))
-    today = date.today()
-    current_age = today - birth_date
-    if current_age.days > MAX_AGE_TOLERANCE:
-        raise ValueError("Age greater than maximum tolerance")
-    if current_age.days < 0:
-        raise ValueError("Negative age")
 
     subject = Subject(
         name=data["name"],
         numeral=int(data["numeral"]) if "numeral" in data and data["numeral"] else None,
-        birth=birth_date,
         eyesight=data["eyesight"],
     )
 
@@ -82,6 +70,36 @@ def subject_from_json(data):
         SubjectLanguage(subject=subject, language=language, level=level)
 
     return subject
+
+
+def age_from_json(data):
+    """
+    Return age from the 'subject' object as a tuple (age_year, age_month).
+
+    The age is required in the form, so empty or out-of-range values
+    raise a ValueError.
+
+    >>> age_from_json({'age_year': '10', 'age_month': '0'})
+    (10, 0)
+    >>> age_from_json({'age_year': '', 'age_month': '0'})
+    Traceback (most recent call last):
+    ...
+    ValueError: Age must be non-empty
+    >>> age_from_json({'age_year': '10', 'age_month': '12'})
+    Traceback (most recent call last):
+    ...
+    ValueError: Age in months must be between 0 and 11
+    """
+
+    if not data["age_year"] or data["age_month"] is None or data["age_month"] == "":
+        raise ValueError("Age must be non-empty")
+    age_year = int(data["age_year"])
+    age_month = int(data["age_month"])
+    if age_year < 0 or age_year > MAX_AGE_TOLERANCE:
+        raise ValueError("Age greater than maximum tolerance")
+    if age_month < 0 or age_month > 11:
+        raise ValueError("Age in months must be between 0 and 11")
+    return age_year, age_month
 
 
 def actions_from_json(survey, page, subject, data):
@@ -108,11 +126,11 @@ def actions_from_json(survey, page, subject, data):
     >>> testprivacy = m.PrivacyText(name='a', content='a')
     >>> testsuccess = m.SuccessText(name='a', content='a')
     >>> testinstruction = m.InstructionText(name='a', content='a')
-    >>> teststartform = m.StartingForm(name='a', name_label='a', birth_label='a', eyesight_label='a', language_label='a')
+    >>> teststartform = m.StartingForm(name='a', name_label='a', age_year_label='a', age_month_label='a', eyesight_label='a', language_label='a')
     >>> testendform = m.EndingForm(name='a', introduction='a', difficulty_label='a', topic_label='a', comments_label='a')
     >>> testbuttonset = m.ButtonSet(name='a', post_instruction_button='a', post_page_button='a', post_survey_button='a', page_back_button='a')
     >>> testsurvey = cb.models.Survey(name='test', simultaneous=False, welcome_text=testwelcome, privacy_text=testprivacy, success_text=testsuccess, instruction_text=testinstruction, starting_form=teststartform, ending_form=testendform, button_set=testbuttonset)
-    >>> testsubject = cb.models.Subject(name='Bob', birth=datetime.date(2000, 1, 1))
+    >>> testsubject = cb.models.Subject(name='Bob')
     >>> # the to be added new contents for the database
     >>> testdata = '''[
     ...     {
@@ -246,13 +264,13 @@ def evaluate_page_actions(actions, page):
     >>> testprivacy = m.PrivacyText(name='a', content='a')
     >>> testsuccess = m.SuccessText(name='a', content='a')
     >>> testinstruction = m.InstructionText(name='a', content='a')
-    >>> teststartform = m.StartingForm(name='a', name_label='a', birth_label='a', eyesight_label='a', language_label='a')
+    >>> teststartform = m.StartingForm(name='a', name_label='a', age_year_label='a', age_month_label='a', eyesight_label='a', language_label='a')
     >>> testendform = m.EndingForm(name='a', introduction='a', difficulty_label='a', topic_label='a', comments_label='a')
     >>> testbuttonset = m.ButtonSet(name='a', post_instruction_button='a', post_page_button='a', post_survey_button='a', page_back_button='a')
     >>> testsurvey = cb.models.Survey(name='test', simultaneous=False, welcome_text=testwelcome, privacy_text=testprivacy, success_text=testsuccess, instruction_text=testinstruction, starting_form=teststartform, ending_form=testendform, button_set=testbuttonset)
 
     # Subject
-    >>> testsubject = cb.models.Subject(name='Bob', birth=datetime.date(2000, 1, 1))
+    >>> testsubject = cb.models.Subject(name='Bob')
 
     # Fills
     >>> correct_area_correct_color = m.Fill(area=correct_area, color=correct_color, survey=testsurvey, page=test_page_1, subject=testsubject, time=1000)
