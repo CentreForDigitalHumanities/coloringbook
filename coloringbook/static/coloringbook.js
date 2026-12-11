@@ -308,19 +308,15 @@ function init_application() {
 	transferFsm.on('uploadError', showError);
 
 	$('#starting_form input[type="submit"]').hide();
+	var now = new Date(),
+	    century_ago = new Date();
+	century_ago.setFullYear(now.getFullYear() - 100);
 	$('#starting_form').validate({
 		submitHandler: handle_form,
 		onkeyup: false,
 		rules: {
-			age_year: {
-				number: true,
-				min: 0,
-				max: 100,
-			},
-			age_month: {
-				number: true,
-				min: 0,
-				max: 11,
+			birth: {
+				daterange: [century_ago.toShortString(), now.toShortString()],
 			},
 		},
 	});
@@ -395,6 +391,25 @@ function unlock_application() {
 	$('#patience').hide();
 	$('#starting_form input[type="submit"]').show();
 }
+
+// Return strings of the format YYYY-MM-DD.
+Date.prototype.toShortString = function() {
+	return this.toISOString().substring(0, 10);
+};
+
+// Daterange checker for jQuery.validate.
+// adapted from http://stackoverflow.com/questions/3761185/jquery-validate-date-range
+$.validator.addMethod('daterange', function(value, element, arg) {
+	if (this.optional(element)) return true;
+
+	var startDate = Date.parse(arg[0]),
+		endDate = Date.parse(arg[1]),
+		enteredDate = Date.parse(value);
+
+	if (isNaN(enteredDate)) return false;
+
+	return ((startDate <= enteredDate) && (enteredDate <= endDate));
+}, $.validator.format("De datum moet tussen {0} en {1} liggen."));
 
 // Put personalia form data into compact JSON format.
 // Result saved globally.

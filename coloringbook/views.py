@@ -20,7 +20,7 @@ from flask import Blueprint, render_template, request, json, abort, jsonify, sen
 from .models import Survey, SurveySubject, db
 
 from .mail.utilities import send_email
-from .utilities import actions_from_json, subject_from_json, age_from_json, get_survey_pages
+from .utilities import actions_from_json, subject_from_json, get_survey_pages
 
 
 site = Blueprint('site', __name__)
@@ -124,7 +124,7 @@ def store_subject_data(survey, data):
     try:
         subject = subject_from_json(data['subject'])
         s.add(subject)
-        bind_survey_subject(survey, subject, data['evaluation'], data['subject'])
+        bind_survey_subject(survey, subject, data['evaluation'])
         pages = get_survey_pages(survey)
         results = data['results']
         assert len(pages) == len(results)
@@ -149,9 +149,9 @@ def store_subject_data(survey, data):
         return False
 
 
-def bind_survey_subject(survey, subject, evaluation, subject_data):
+def bind_survey_subject(survey, subject, evaluation):
     """
-        Create the association between a Survey and a Subject, with associated evaluation data from a parsed JSON dictionary. The age of the subject at this survey is taken from the 'subject' object in the request data.
+        Create the association between a Survey and a Subject, with associated evaluation data from a parsed JSON dictionary.
 
         Example of usage:
 
@@ -164,24 +164,19 @@ def bind_survey_subject(survey, subject, evaluation, subject_data):
         >>> testsuccess = m.SuccessText(name='a', content='a')
         >>> testinstruction = m.InstructionText(name='a', content='a')
         >>> testsurvey = m.Survey(name='test', welcome_text=testwelcome, privacy_text=testprivacy, success_text=testsuccess, instruction_text=testinstruction)
-        >>> testsubject = m.Subject(name='Koos')
-        >>> testsubjectdata = {'age_year': '10', 'age_month': '0'}
+        >>> testsubject = m.Subject(name='Koos', birth=datetime.now())
         >>> testevaluation = {
         ...     'difficulty': 5,
         ...     'topic': 'was this about anything?',
         ...     'comments': 'no comment.',
         ... }
         >>> with app.app_context():
-        ...     bind_survey_subject(testsurvey, testsubject, testevaluation, testsubjectdata)
+        ...     bind_survey_subject(testsurvey, testsubject, testevaluation)
 
         >>> testsurvey.subjects[0].name
         'Koos'
         >>> testsurvey.survey_subjects[0].difficulty
         5
-        >>> testsurvey.survey_subjects[0].age_year
-        10
-        >>> testsurvey.survey_subjects[0].age_month
-        0
         >>> testsurvey.survey_subjects[0].topic
         'was this about anything?'
         >>> testsurvey.survey_subjects[0].comments
@@ -198,7 +193,7 @@ def bind_survey_subject(survey, subject, evaluation, subject_data):
         ...     'comments': '',
         ... }
         >>> with app.app_context():
-        ...     bind_survey_subject(testsurvey, testsubject, testevaluation, testsubjectdata)
+        ...     bind_survey_subject(testsurvey, testsubject, testevaluation)
         >>> # No response value should be returned, as the field is empty.
         >>> testsurvey.survey_subjects[1].difficulty
         >>> testsurvey.survey_subjects[1].topic
@@ -207,7 +202,6 @@ def bind_survey_subject(survey, subject, evaluation, subject_data):
         ''
     """
     binding = SurveySubject(survey=survey, subject=subject)
-    binding.age_year, binding.age_month = age_from_json(subject_data)
     if 'difficulty' in evaluation:
         # The DB cannot handle empty strings for integer fields.
         binding.difficulty = evaluation['difficulty'] if evaluation['difficulty'] != '' else None

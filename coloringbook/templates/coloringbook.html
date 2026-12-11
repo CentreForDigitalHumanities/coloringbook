@@ -118,13 +118,9 @@ th:after {
 	<label for="numeral">{{ survey.starting_form.numeral_label }}</label>
 	<input type="number" name="numeral" id="numeral" inputmode="number"><br>
 	{%- endif %}
-	<label for="age_year">{{ survey.starting_form.age_year_label }}</label>
-	<input type="number" name="age_year" id="age_year" required="required" placeholder="{{
-		survey.starting_form.age_year_placeholder
-	}}"><br>
-	<label for="age_month">{{ survey.starting_form.age_month_label }}</label>
-	<input type="number" name="age_month" id="age_month" required="required" placeholder="{{
-		survey.starting_form.age_month_placeholder
+	<label for="birth">{{ survey.starting_form.birth_label }}</label>
+	<input type="date" name="birth" id="birth" required="required" placeholder="{{
+		survey.starting_form.birth_placeholder
 	}}"><br>
 	<label for="eyesight">{{ survey.starting_form.eyesight_label }}</label>
 	<input type="text" name="eyesight" id="eyesight"><br>
