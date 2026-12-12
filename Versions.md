@@ -1,5 +1,9 @@
 # Coloring Book -- version history #
 
+## 2.5.0 ##
+
+  * The 'birth' field on the Subject model has been removed. In its stead, 'age_year' and 'age_month' are added to the SurveySubject model.
+
 ## 2.4.2 ##
 
   * New Docker base image. No functional changes.
