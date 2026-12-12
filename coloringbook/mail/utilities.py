@@ -27,7 +27,7 @@ def create_survey_results_csv(survey_results):
     ...     {
     ...         "survey_name": "Test Survey 1",
     ...         "subject_name": "Bob",
-    ...         "subject_age": "10y 0m",
+    ...         "subject_age": "10;0",
     ...         "evaluations": [
     ...             {"page": "Test page 1", "target": "Car", "color": "black", "correct": 0},
     ...             {"page": "Test page 2", "target": "Boat", "color": "white", "correct": 1}
@@ -39,7 +39,7 @@ def create_survey_results_csv(survey_results):
     ...     {
     ...         "survey_name": "Test Survey 1",
     ...         "subject_name": "Alice",
-    ...         "subject_age": "10y 0m",
+    ...         "subject_age": "10;0",
     ...         "evaluations": [
     ...             {"page": "Test page 1", "target": "Car", "color": "green", "correct": 1},
     ...             {"page": "Test page 2", "target": "Boat", "color": "white", "correct": 1}
@@ -61,21 +61,21 @@ def create_survey_results_csv(survey_results):
     ['Survey', 'Subject', 'Age', 'Page', 'Target', 'Color', 'Correct']
     >>> rows = [row for row in csv_reader]
     >>> rows[0]
-    ['Test Survey 1', 'Bob', '10y 0m', 'Test page 1', 'Car', 'black', '0']
+    ['Test Survey 1', 'Bob', '10;0', 'Test page 1', 'Car', 'black', '0']
     >>> rows[1]
-    ['Test Survey 1', 'Bob', '10y 0m', 'Test page 2', 'Boat', 'white', '1']
+    ['Test Survey 1', 'Bob', '10;0', 'Test page 2', 'Boat', 'white', '1']
     >>> rows[2]
-    ['Test Survey 1', 'Bob', '10y 0m', '2', 'Total', '', '1 (50%)']
+    ['Test Survey 1', 'Bob', '10;0', '2', 'Total', '', '1 (50%)']
 
     >>> csv_reader = csv.reader(StringIO.StringIO(csv_file_2), delimiter=";")
     >>> headers = next(csv_reader)
     >>> rows = [row for row in csv_reader]
     >>> rows[0]
-    ['Test Survey 1', 'Alice', '10y 0m', 'Test page 1', 'Car', 'green', '1']
+    ['Test Survey 1', 'Alice', '10;0', 'Test page 1', 'Car', 'green', '1']
     >>> rows[1]
-    ['Test Survey 1', 'Alice', '10y 0m', 'Test page 2', 'Boat', 'white', '1']
+    ['Test Survey 1', 'Alice', '10;0', 'Test page 2', 'Boat', 'white', '1']
     >>> rows[2]
-    ['Test Survey 1', 'Alice', '10y 0m', '2', 'Total', '', '2 (100%)']
+    ['Test Survey 1', 'Alice', '10;0', '2', 'Total', '', '2 (100%)']
 
     """
     headers = ["Survey", "Subject", "Age", "Page", "Target", "Color", "Correct"]
@@ -211,7 +211,7 @@ def collect_csv_data(survey, survey_data):
             {
                 "survey_name": survey.name,
                 "subject_name": datum["subject"]["name"],
-                "subject_age": "{}y {}m".format(
+                "subject_age": "{};{}".format(
                     datum["subject"]["age_year"], datum["subject"]["age_month"]),
                 "evaluations": evaluations,
                 "total_pages": total_pages,

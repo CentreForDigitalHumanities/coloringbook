@@ -227,8 +227,7 @@ class SubjectView(ModelView):
                 Subject.id,
                 Subject.name,
                 Subject.numeral,
-                SurveySubject.age_year,
-                SurveySubject.age_month,
+                db.func.concat(SurveySubject.age_year, ';', SurveySubject.age_month),
                 Subject.eyesight,
                 db.func.count(SubjectLanguage.language_id),
                 db.func.concat(Language.name, ','),
@@ -245,8 +244,7 @@ class SubjectView(ModelView):
                 Survey.id,
                 Subject.name,
                 Subject.numeral,
-                SurveySubject.age_year,
-                SurveySubject.age_month,
+                db.func.concat(SurveySubject.age_year, ';', SurveySubject.age_month),
                 Subject.eyesight,
                 SubjectLanguage.language_id,
                 Language.name,
@@ -260,7 +258,7 @@ class SubjectView(ModelView):
             .group_by(Subject.id, Survey.id)
         )
         headers = (
-            'id', 'name', 'numeral', 'age_year', 'age_month', 'eyesight',
+            'id', 'name', 'numeral', 'age', 'eyesight',
             '#lang', 'nativelang', 'survey', 'difficulty', 'topic', 'comments',
         )
         return query, headers, 'subjectdata'
