@@ -290,7 +290,7 @@ class StartingForm(db.Model):
     name_label = db.Column(db.String(30), nullable=False)
     numeral_label = db.Column(db.String(30))
     age_year_label = db.Column(db.String(30), nullable=False, default='Leeftijd (jaren)')
-    age_year_placeholder = db.Column(db.String(10), nullable=False, default='yyyy')
+    age_year_placeholder = db.Column(db.String(10), nullable=False, default='yy')
     age_month_label = db.Column(db.String(30), nullable=False, default='Leeftijd (maanden)')
     age_month_placeholder = db.Column(db.String(10), nullable=False, default='mm')
     eyesight_label = db.Column(db.String(30), nullable=False)
