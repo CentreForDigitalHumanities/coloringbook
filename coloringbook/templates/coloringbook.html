@@ -43,7 +43,7 @@ input {
 }
 label {
 	display: inline-block;
-	width: 15ex;
+	width: 18ex;
 }
 #ending_form label {
 	display: block;
@@ -118,9 +118,13 @@ th:after {
 	<label for="numeral">{{ survey.starting_form.numeral_label }}</label>
 	<input type="number" name="numeral" id="numeral" inputmode="number"><br>
 	{%- endif %}
-	<label for="birth">{{ survey.starting_form.birth_label }}</label>
-	<input type="date" name="birth" id="birth" required="required" placeholder="{{
-		survey.starting_form.birth_placeholder
+	<label for="age_year">{{ survey.starting_form.age_year_label }}</label>
+	<input type="number" name="age_year" id="age_year" required="required" placeholder="{{
+		survey.starting_form.age_year_placeholder
+	}}"><br>
+	<label for="age_month">{{ survey.starting_form.age_month_label }}</label>
+	<input type="number" name="age_month" id="age_month" required="required" placeholder="{{
+		survey.starting_form.age_month_placeholder
 	}}"><br>
 	<label for="eyesight">{{ survey.starting_form.eyesight_label }}</label>
 	<input type="text" name="eyesight" id="eyesight"><br>
@@ -159,7 +163,7 @@ th:after {
 
 <div id="controls" style="padding-bottom: 50px;">
 	<div id="coloring_book_image"></div>
-	<p id="swatches" style="float: left; clear: left;"></p>  
+	<p id="swatches" style="float: left; clear: left;"></p>
 	<p style="float: right; clear: right;">
 		<img src="//upload.wikimedia.org/wikipedia/commons/thumb/2/21/Speaker_Icon.svg/36px-Speaker_Icon.svg.png" style="display: none; margin-right: 24pt; vertical-align: -8px;" id="speaker-icon" onclick="play_sound();">
 		{{ back_button() }}

@@ -64,11 +64,11 @@ With both configuration files present, run either `docker compose --profile dev 
 | `redis`  | A Redis (6.2) message broker.                                                                |
 | `worker` | A Celery instance for asynchronous tasks.                                                    |
 
-Docker should automatically create the database (if it does not exist) and run the available migrations when the `app` container starts. To run migrations manually, run
+Docker should automatically create the database (if it does not exist) and run the available migrations when the `app` container starts. To run migrations manually, run the following command in the `cb-app` container, replacing `CONFIG` with the path to your local configuration file, either relative to the `coloringbook` package or absolute.
 
-    python manage.py -A -c CONFIG db upgrade
+    python2.7 manage.py -A -c CONFIG db upgrade
 
-where `CONFIG` is the path to your local configuration file, either relative to the `coloringbook` package or absolute. Replace the last part of the command by `db -?` to get a summary of possible database manipulations.
+Replace the last part of the command by `db -?` to get a summary of possible database manipulations.
 
 The project source files are automatically mounted to the local file system. In development mode (see below), any changes made to the application are applied immediately, and the server is reloaded ('live reload').
 

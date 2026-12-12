@@ -209,7 +209,6 @@ class SubjectView(ModelView):
         filters.FilterEqual(Subject.id, 'ID'),
         filters.FilterNotEqual(Subject.id, 'ID'),
         'name',
-        'birth',
         'eyesight',
     )
     page_size = 100
@@ -228,7 +227,7 @@ class SubjectView(ModelView):
                 Subject.id,
                 Subject.name,
                 Subject.numeral,
-                Subject.birth,
+                db.func.concat(SurveySubject.age_year, ';', SurveySubject.age_month),
                 Subject.eyesight,
                 db.func.count(SubjectLanguage.language_id),
                 db.func.concat(Language.name, ','),
@@ -245,7 +244,7 @@ class SubjectView(ModelView):
                 Survey.id,
                 Subject.name,
                 Subject.numeral,
-                Subject.birth,
+                db.func.concat(SurveySubject.age_year, ';', SurveySubject.age_month),
                 Subject.eyesight,
                 SubjectLanguage.language_id,
                 Language.name,
@@ -259,7 +258,7 @@ class SubjectView(ModelView):
             .group_by(Subject.id, Survey.id)
         )
         headers = (
-            'id', 'name', 'numeral', 'birth', 'eyesight',
+            'id', 'name', 'numeral', 'age', 'eyesight',
             '#lang', 'nativelang', 'survey', 'difficulty', 'topic', 'comments',
         )
         return query, headers, 'subjectdata'
@@ -632,7 +631,7 @@ class TextView(ModelView):
 class StartingFormView(ModelView):
     """ Management view for customization of the starting form. """
 
-    column_list = ('name', 'name_label', 'numeral_label', 'birth_label', 'eyesight_label', 'language_label')
+    column_list = ('name', 'name_label', 'numeral_label', 'age_year_label', 'age_month_label', 'eyesight_label', 'language_label')
     column_labels = {
         'language_label': 'First Language Label',
         'language_label_2': 'Add Languages Label',

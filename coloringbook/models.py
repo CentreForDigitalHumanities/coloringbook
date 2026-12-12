@@ -78,7 +78,6 @@ class Subject(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), nullable=False)
     numeral = db.Column(db.Integer)  # such as student ID
-    birth = db.Column(db.DateTime, nullable=False)
     eyesight = db.Column(db.String(100))  # medical conditions
 
     languages = association_proxy('subject_languages', 'language')  # many-many
@@ -290,8 +289,10 @@ class StartingForm(db.Model):
     name = db.Column(db.String(30), nullable=False, unique=True)
     name_label = db.Column(db.String(30), nullable=False)
     numeral_label = db.Column(db.String(30))
-    birth_label = db.Column(db.String(30), nullable=False)
-    birth_placeholder = db.Column(db.String(10), nullable=False, default='yyyy-mm-dd')
+    age_year_label = db.Column(db.String(30), nullable=False, default='Leeftijd (jaren)')
+    age_year_placeholder = db.Column(db.String(10), nullable=False, default='yy')
+    age_month_label = db.Column(db.String(30), nullable=False, default='Leeftijd (maanden)')
+    age_month_placeholder = db.Column(db.String(10), nullable=False, default='mm')
     eyesight_label = db.Column(db.String(30), nullable=False)
     eyesight_label_2 = db.Column(db.Text)
     language_label = db.Column(db.String(30), nullable=False)
@@ -391,7 +392,12 @@ class Survey(db.Model):
 
 
 class SurveySubject(db.Model):
-    """ Participation of a Subject in a Survey, with evaluation data. """
+    """
+    Participation of a Subject in a Survey, with evaluation data.
+
+    The age_year and age_month fields are required in the form, but
+    nullable in the database.
+    """
 
     # association
     survey_id = db.Column(db.ForeignKey('survey.id'), primary_key=True)
@@ -400,6 +406,8 @@ class SurveySubject(db.Model):
     difficulty = db.Column(db.Integer)
     topic = db.Column(db.String(60))
     comments = db.Column(db.Text)
+    age_year = db.Column(db.Integer)  # age in years; required in the form.
+    age_month = db.Column(db.Integer)  # months past age_year; required in the form.
 
     # two many-one relationships, both of which facilitate many-many
     survey = db.relationship('Survey', backref=db.backref(
