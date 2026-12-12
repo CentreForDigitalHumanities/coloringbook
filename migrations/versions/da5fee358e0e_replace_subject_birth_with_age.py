@@ -5,6 +5,9 @@ The age fields live on the SurveySubject association, because a subject can
 theoretically participate in multiple surveys. The field is nullable because
 existing data cannot be migrated. (This is confirmed with the researchers.)
 
+NB: when migrating back, the data in the age fields will be lost. Make sure to
+back up the database if these must be preserved.
+
 This migration also replaces the StartingForm birth_label and
 birth_placeholder columns with age_year/age_month labels and
 placeholders. Existing StartingForm records get Dutch default labels.
@@ -45,7 +48,7 @@ def upgrade():
                 "age_year_placeholder",
                 sa.String(10),
                 nullable=False,
-                server_default="yyyy",
+                server_default="yy",
             )
         )
         batch_op.add_column(
